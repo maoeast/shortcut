@@ -16,11 +16,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### 图标展示 (DISPLAY)
 
-- [ ] **DISP-01**: 应用以图标 + 名称形式展示
+- [x] **DISP-01**: 应用以图标 + 名称形式展示
 - [ ] **DISP-02**: 每页展示不超过 8 个图标
 - [ ] **DISP-03**: 支持多页展示和翻页浏览
-- [ ] **DISP-04**: 页面顶部显示固定大标题
-- [ ] **DISP-05**: 页面底部显示版权信息
+- [x] **DISP-04**: 页面顶部显示固定大标题
+- [x] **DISP-05**: 页面底部显示版权信息
 - [ ] **DISP-06**: 图标可从程序文件自动提取
 - [ ] **DISP-07**: 支持手动上传自定义图标
 
@@ -45,7 +45,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [x] **PLAT-01**: 支持 Windows 10/11 操作系统
 - [ ] **PLAT-02**: 支持 Linux 操作系统 (Ubuntu/Debian)
-- [ ] **PLAT-03**: 支持 1280x720 到 1920x1080 分辨率
+- [x] **PLAT-03**: 支持 1280x720 到 1920x1080 分辨率
 
 ## v2 Requirements
 
@@ -89,11 +89,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | LAUNCH-02 | Phase 1 | Complete |
 | LAUNCH-03 | Phase 1 | Complete |
 | LAUNCH-04 | Phase 1 | Complete |
-| DISP-01 | Phase 1 | Pending |
+| DISP-01 | Phase 1 | Complete |
 | DISP-02 | Phase 4 | Pending |
 | DISP-03 | Phase 4 | Pending |
-| DISP-04 | Phase 1 | Pending |
-| DISP-05 | Phase 1 | Pending |
+| DISP-04 | Phase 1 | Complete |
+| DISP-05 | Phase 1 | Complete |
 | DISP-06 | Phase 4 | Pending |
 | DISP-07 | Phase 4 | Pending |
 | CONF-01 | Phase 2 | Pending |
@@ -109,7 +109,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | EDIT-07 | Phase 3 | Pending |
 | PLAT-01 | Phase 1 | Complete |
 | PLAT-02 | Phase 4 | Pending |
-| PLAT-03 | Phase 1 | Pending |
+| PLAT-03 | Phase 1 | Complete |
 
 **Coverage:**
 - v1 requirements: 23 total
