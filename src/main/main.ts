@@ -144,19 +144,6 @@ function setupIpcHandlers(): void {
     // The actual password input happens in the Vue component
     return '__SHOW_PASSWORD_INPUT__';
   });
-    
-    if (result.response === 0) {
-      // User clicked OK, renderer should show password input
-      // Return a special value to indicate user agreed to enter password
-      // Actually, we need a different approach - let's use dialog.showMessageBox 
-      // just for confirmation and have password entered in renderer
-      
-      // For MVP: use plain dialog.showMessageBox without text input
-      // User experience: click OK, then enter password in custom UI
-      return '__SHOW_PASSWORD_INPUT__';
-    }
-    return null;
-  });
 }
 
 app.whenReady().then(() => {

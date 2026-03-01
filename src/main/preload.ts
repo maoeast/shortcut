@@ -7,5 +7,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   openUrl: (url: string) => ipcRenderer.invoke('open-url', url),
   checkPathExists: (path: string) => ipcRenderer.invoke('check-path', path),
   getConfig: () => ipcRenderer.invoke('get-config'),
-  saveConfig: (config: object) => ipcRenderer.invoke('save-config', config)
+  saveConfig: (config: object) => ipcRenderer.invoke('save-config', config),
+  verifyPassword: (password: string) => ipcRenderer.invoke('verify-password', password),
+  showPasswordDialog: () => ipcRenderer.invoke('show-password-dialog')
 });
