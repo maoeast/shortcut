@@ -9,10 +9,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### 应用启动 (LAUNCH)
 
-- [ ] **LAUNCH-01**: 用户点击图标可启动本地可执行程序 (.exe/.app)
-- [ ] **LAUNCH-02**: 用户点击图标可打开网页链接 (http/https)
-- [ ] **LAUNCH-03**: 用户点击图标可运行系统快捷方式 (.lnk/.desktop)
-- [ ] **LAUNCH-04**: 目标程序不存在时显示友好错误提示
+- [x] **LAUNCH-01**: 用户点击图标可启动本地可执行程序 (.exe/.app)
+- [x] **LAUNCH-02**: 用户点击图标可打开网页链接 (http/https)
+- [x] **LAUNCH-03**: 用户点击图标可运行系统快捷方式 (.lnk/.desktop)
+- [x] **LAUNCH-04**: 目标程序不存在时显示友好错误提示
 
 ### 图标展示 (DISPLAY)
 
@@ -43,7 +43,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### 跨平台支持 (PLATFORM)
 
-- [ ] **PLAT-01**: 支持 Windows 10/11 操作系统
+- [x] **PLAT-01**: 支持 Windows 10/11 操作系统
 - [ ] **PLAT-02**: 支持 Linux 操作系统 (Ubuntu/Debian)
 - [ ] **PLAT-03**: 支持 1280x720 到 1920x1080 分辨率
 
@@ -85,10 +85,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| LAUNCH-01 | Phase 1 | Pending |
-| LAUNCH-02 | Phase 1 | Pending |
-| LAUNCH-03 | Phase 1 | Pending |
-| LAUNCH-04 | Phase 1 | Pending |
+| LAUNCH-01 | Phase 1 | Complete |
+| LAUNCH-02 | Phase 1 | Complete |
+| LAUNCH-03 | Phase 1 | Complete |
+| LAUNCH-04 | Phase 1 | Complete |
 | DISP-01 | Phase 1 | Pending |
 | DISP-02 | Phase 4 | Pending |
 | DISP-03 | Phase 4 | Pending |
@@ -107,7 +107,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | EDIT-05 | Phase 3 | Pending |
 | EDIT-06 | Phase 3 | Pending |
 | EDIT-07 | Phase 3 | Pending |
-| PLAT-01 | Phase 1 | Pending |
+| PLAT-01 | Phase 1 | Complete |
 | PLAT-02 | Phase 4 | Pending |
 | PLAT-03 | Phase 1 | Pending |
 
