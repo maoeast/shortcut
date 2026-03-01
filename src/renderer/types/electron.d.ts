@@ -6,6 +6,7 @@ export interface IElectronAPI {
   getConfig: () => Promise<AppConfig>;
   saveConfig: (config: AppConfig) => Promise<void>;
   verifyPassword: (password: string) => Promise<boolean>;
+  setPassword: (password: string) => Promise<boolean>;
   showPasswordDialog: () => Promise<string | null>;
 }
 

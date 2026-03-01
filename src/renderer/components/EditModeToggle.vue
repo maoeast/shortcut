@@ -87,7 +87,7 @@ const submitPassword = async (): Promise<void> => {
   
   try {
     // Call IPC to verify password
-    const verified = await window.electronAPI.verifyPassword(password.value);
+    const verified = window.electronAPI && await window.electronAPI.verifyPassword(password.value);
     
     if (verified) {
       showPasswordModal.value = false;
