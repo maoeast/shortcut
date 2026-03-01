@@ -9,7 +9,7 @@
 ## Phases
 
 - [x] **Phase 1: Foundation & Core Launch** - Electron skeleton with secure IPC, basic icon grid, app launching service
-- [ ] **Phase 2: Configuration & Persistence** - Config repository with atomic writes, password protection, edit mode toggle
+- [x] **Phase 2: Configuration & Persistence** - Config repository with atomic writes, password protection, edit mode toggle
 - [ ] **Phase 3: Visual Editing** - Drag-drop icon management, property editing, undo/redo, page operations
 - [ ] **Phase 4: Multi-Page & Cross-Platform** - Page navigation, icon extraction, Linux support, responsive layouts
 
@@ -67,8 +67,8 @@ Plans:
 Plans:
 - [x] 02-configuration-persistence-01-PLAN.md — IPC handlers for password verification and atomic config save
 - [x] 02-configuration-persistence-02-PLAN.md — EditModeToggle UI component with password dialog
-- [ ] 02-configuration-persistence-03-PLAN.md — Password setup flow and config save integration
-- [ ] 02-configuration-persistence-04-PLAN.md — Config file location documentation and save callback
+- [x] 02-configuration-persistence-03-PLAN.md — Password setup flow and config save integration
+- [x] 02-configuration-persistence-04-PLAN.md — Config file location documentation and save callback
 
 ---
 
