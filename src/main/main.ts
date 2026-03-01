@@ -100,6 +100,17 @@ function setupIpcHandlers(): void {
     }
   });
 
+  /**
+   * Configuration file location:
+   * - Windows: %APPDATA%/shinecanshortcut/config.json
+   * - Linux: ~/.config/shinecanshortcut/config.json
+   * 
+   * Users can backup/restore by copying this file.
+   * The file is stored in Electron's userData directory for cross-platform compatibility.
+   * 
+   * Atomic write pattern: config.json.tmp -> config.json (prevents corruption on crash)
+   */
+
   // Save config handler with atomic write pattern
   ipcMain.handle('save-config', async (_event, config: Record<string, unknown>): Promise<void> => {
     try {
@@ -143,6 +154,46 @@ function setupIpcHandlers(): void {
     // Return a signal for renderer to show custom password modal
     // The actual password input happens in the Vue component
     return '__SHOW_PASSWORD_INPUT__';
+  });
+
+  // Set password handler
+  // Allows setting initial password or changing existing password
+  ipcMain.handle('set-password', async (_event, newPassword: string): Promise<boolean> => {
+    try {
+      const userDataPath = app.getPath('userData');
+      const configPath = path.join(userDataPath, 'config.json');
+      const tmpPath = configPath + '.tmp';
+
+      // Read current config
+      let config: Record<string, unknown>;
+      try {
+        const data = await fs.readFile(configPath, 'utf-8');
+        config = JSON.parse(data);
+      } catch {
+        // Config doesn't exist, create with defaults
+        config = {
+          apps: [],
+          title: '企业应用启动器',
+          copyright: '© 2026 ShineCan'
+        };
+      }
+
+      // Hash password using SHA256
+      const passwordHash = crypto.createHash('sha256').update(newPassword).digest('hex');
+
+      // Add passwordHash field to config
+      config.passwordHash = passwordHash;
+
+      // Write to temporary file first
+      await fs.writeFile(tmpPath, JSON.stringify(config, null, 2), 'utf-8');
+      // Atomic rename
+      await fs.rename(tmpPath, configPath);
+
+      return true;
+    } catch (error) {
+      console.error('Failed to set password:', error);
+      return false;
+    }
   });
 }
 

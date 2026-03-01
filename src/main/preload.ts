@@ -9,5 +9,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getConfig: () => ipcRenderer.invoke('get-config'),
   saveConfig: (config: object) => ipcRenderer.invoke('save-config', config),
   verifyPassword: (password: string) => ipcRenderer.invoke('verify-password', password),
+  setPassword: (password: string) => ipcRenderer.invoke('set-password', password),
   showPasswordDialog: () => ipcRenderer.invoke('show-password-dialog')
 });
