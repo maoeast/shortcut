@@ -17,19 +17,14 @@
 import { ref, onMounted } from 'vue';
 import IconGrid from './components/IconGrid.vue';
 import EditModeToggle from './components/EditModeToggle.vue';
-
-interface AppItem {
-  id: string;
-  name: string;
-  path: string;
-  icon: string;
-  type: 'exe' | 'url' | 'shortcut';
-}
+import type { AppConfig, AppItem } from './types/electron';
 
 const title = ref<string>('企业应用启动器');
 const copyright = ref<string>('© 2026 ShineCanShortcut. All rights reserved.');
 const apps = ref<AppItem[]>([]);
 const editMode = ref<boolean>(false);
+const passwordVerified = ref<boolean>(false);
+const hasPassword = ref<boolean>(false);
 
 const loadConfig = async (): Promise<void> => {
   try {
@@ -38,12 +33,42 @@ const loadConfig = async (): Promise<void> => {
       if (config) {
         title.value = config.title || title.value;
         copyright.value = config.copyright || copyright.value;
-        apps.value = config.apps || [];
+        apps.value = (config.apps || []) as AppItem[];
+        // Check if password is set
+        hasPassword.value = !!config.passwordHash;
       }
     }
   } catch (error) {
     console.error('Failed to load config:', error);
     // Use default values on error
+  }
+};
+
+// Config save wrapper for Phase 3 edit operations
+// Each edit operation (drag-drop, add, delete, modify) will modify config.apps
+// then call this function to persist changes
+const saveConfigWrapper = async (newConfig?: AppConfig): Promise<void> => {
+  try {
+    if (!editMode.value || !passwordVerified.value) {
+      throw new Error('Must be in edit mode with verified password');
+    }
+    
+    if (!window.electronAPI) {
+      throw new Error('electronAPI not available');
+    }
+    
+    const configToSave: AppConfig = newConfig || {
+      apps: apps.value,
+      title: title.value,
+      copyright: copyright.value
+    };
+    
+    await window.electronAPI.saveConfig(configToSave);
+    console.log('Config saved successfully');
+  } catch (error) {
+    console.error('Failed to save config:', error);
+    // Show error notification - Phase 3 will implement proper toast
+    alert('保存失败：' + (error as Error).message);
   }
 };
 

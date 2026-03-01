@@ -16,8 +16,8 @@ interface AppItem {
   id: string;
   name: string;
   path: string;
-  icon: string;
-  type: 'exe' | 'url' | 'shortcut';
+  icon?: string;
+  type?: 'exe' | 'url' | 'shortcut';
 }
 
 defineProps<{
