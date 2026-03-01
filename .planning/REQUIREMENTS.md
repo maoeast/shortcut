@@ -90,10 +90,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | LAUNCH-03 | Phase 1 | Pending |
 | LAUNCH-04 | Phase 1 | Pending |
 | DISP-01 | Phase 1 | Pending |
-| DISP-02 | Phase 1 | Pending |
-| DISP-03 | Phase 2 | Pending |
+| DISP-02 | Phase 4 | Pending |
+| DISP-03 | Phase 4 | Pending |
 | DISP-04 | Phase 1 | Pending |
 | DISP-05 | Phase 1 | Pending |
+| DISP-06 | Phase 4 | Pending |
+| DISP-07 | Phase 4 | Pending |
 | CONF-01 | Phase 2 | Pending |
 | CONF-02 | Phase 2 | Pending |
 | CONF-03 | Phase 2 | Pending |
