@@ -22,6 +22,7 @@ export interface AppItem {
   icon?: string;
   url?: string;
   description?: string;
+  type?: 'exe' | 'url' | 'shortcut';
 }
 
 // Extend Window interface to include electronAPI
