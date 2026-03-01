@@ -1,6 +1,7 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import path from 'path';
 import fs from 'fs/promises';
+import crypto from 'crypto';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -113,6 +114,48 @@ function setupIpcHandlers(): void {
     } catch (error) {
       throw new Error(`Failed to save config: ${(error as Error).message}`);
     }
+  });
+
+  // Password verification handler
+  ipcMain.handle('verify-password', async (_event, inputPassword: string): Promise<boolean> => {
+    try {
+      const userDataPath = app.getPath('userData');
+      const configPath = path.join(userDataPath, 'config.json');
+      const data = await fs.readFile(configPath, 'utf-8');
+      const config = JSON.parse(data);
+      
+      if (!config.passwordHash) {
+        // No password set, allow access
+        return true;
+      }
+      
+      const inputHash = crypto.createHash('sha256').update(inputPassword).digest('hex');
+      return inputHash === config.passwordHash;
+    } catch {
+      return false;
+    }
+  });
+
+  // Show password dialog handler
+  // Note: Actual password input is handled in renderer with custom modal
+  // This handler just signals the renderer to show the password input
+  ipcMain.handle('show-password-dialog', async (): Promise<string> => {
+    // Return a signal for renderer to show custom password modal
+    // The actual password input happens in the Vue component
+    return '__SHOW_PASSWORD_INPUT__';
+  });
+    
+    if (result.response === 0) {
+      // User clicked OK, renderer should show password input
+      // Return a special value to indicate user agreed to enter password
+      // Actually, we need a different approach - let's use dialog.showMessageBox 
+      // just for confirmation and have password entered in renderer
+      
+      // For MVP: use plain dialog.showMessageBox without text input
+      // User experience: click OK, then enter password in custom UI
+      return '__SHOW_PASSWORD_INPUT__';
+    }
+    return null;
   });
 }
 
