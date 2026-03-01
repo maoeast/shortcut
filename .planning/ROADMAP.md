@@ -37,7 +37,13 @@
   6. User sees fixed title at top and copyright info at bottom
   7. Application runs on Windows 10/11 at resolutions 1280x720 to 1920x1080
 
-**Plans:** TBD (by /gsd-plan-phase)
+**Plans:** 4 plans
+
+Plans:
+- [ ] 01-foundation-core-launch-01-PLAN.md — Project scaffold with TypeScript, Webpack, Electron dependencies
+- [ ] 01-foundation-core-launch-02-PLAN.md — Electron main process with secure IPC and launch handlers
+- [ ] 01-foundation-core-launch-03-PLAN.md — Vue 3 renderer with responsive layout and config loading
+- [ ] 01-foundation-core-launch-04-PLAN.md — Icon grid components with launch functionality
 
 ---
 
@@ -109,7 +115,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Core Launch | 0/9 | Not started | - |
+| 1. Foundation & Core Launch | 4/4 | Planned | - |
 | 2. Configuration & Persistence | 0/4 | Not started | - |
 | 3. Visual Editing | 0/7 | Not started | - |
 | 4. Multi-Page & Cross-Platform | 0/6 | Not started | - |
