@@ -62,7 +62,13 @@ Plans:
   3. User's configuration is not corrupted if app crashes during save
   4. User can switch between view mode (launch only) and edit mode
 
-**Plans:** TBD (by /gsd-plan-phase)
+**Plans:** 4 plans
+
+Plans:
+- [x] 02-configuration-persistence-01-PLAN.md — IPC handlers for password verification and atomic config save
+- [x] 02-configuration-persistence-02-PLAN.md — EditModeToggle UI component with password dialog
+- [ ] 02-configuration-persistence-03-PLAN.md — Password setup flow and config save integration
+- [ ] 02-configuration-persistence-04-PLAN.md — Config file location documentation and save callback
 
 ---
 
@@ -116,7 +122,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation & Core Launch | 4/4 | Complete | 2026-03-01 (All plans) |
-| 2. Configuration & Persistence | 0/4 | Not started | - |
+| 2. Configuration & Persistence | 2/4 | In Progress | 2026-03-02 (Plans 01, 02) |
 | 3. Visual Editing | 0/7 | Not started | - |
 | 4. Multi-Page & Cross-Platform | 0/6 | Not started | - |
 
