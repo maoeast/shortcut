@@ -1,0 +1,27 @@
+{
+  "apps": [
+    {
+      "id": "1",
+      "name": "记事本",
+      "path": "C:\\Windows\\System32\\notepad.exe",
+      "icon": "/icons/notepad.png",
+      "type": "exe"
+    },
+    {
+      "id": "2",
+      "name": "计算器",
+      "path": "C:\\Windows\\System32\\calc.exe",
+      "icon": "/icons/calc.png",
+      "type": "exe"
+    },
+    {
+      "id": "3",
+      "name": "百度",
+      "path": "https://www.baidu.com",
+      "icon": "/icons/baidu.png",
+      "type": "url"
+    }
+  ],
+  "title": "企业应用启动器",
+  "copyright": "© 2026 ShineCanShortcut. All rights reserved."
+}
