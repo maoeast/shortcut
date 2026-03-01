@@ -26,9 +26,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### 配置管理 (CONFIG)
 
-- [ ] **CONF-01**: 配置数据存储在本地
-- [ ] **CONF-02**: 修改配置需要密码验证
-- [ ] **CONF-03**: 配置数据原子写入防止损坏
+- [x] **CONF-01**: 配置数据存储在本地
+- [x] **CONF-02**: 修改配置需要密码验证
+- [x] **CONF-03**: 配置数据原子写入防止损坏
 - [ ] **CONF-04**: 支持编辑模式切换（查看/编辑）
 
 ### 可视化编辑 (EDIT)
