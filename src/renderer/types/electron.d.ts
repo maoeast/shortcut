@@ -1,0 +1,35 @@
+// Electron API interface for IPC communication
+export interface IElectronAPI {
+  launchApp: (appPath: string) => Promise<void>;
+  openUrl: (url: string) => Promise<void>;
+  checkPathExists: (path: string) => Promise<boolean>;
+  getConfig: () => Promise<AppConfig>;
+  saveConfig: (config: AppConfig) => Promise<void>;
+}
+
+// Application configuration structure
+export interface AppConfig {
+  apps: AppItem[];
+  title: string;
+  copyright: string;
+}
+
+// Individual app item in configuration
+export interface AppItem {
+  id: string;
+  name: string;
+  path: string;
+  icon?: string;
+  url?: string;
+  description?: string;
+}
+
+// Extend Window interface to include electronAPI
+declare global {
+  interface Window {
+    electronAPI: IElectronAPI;
+  }
+}
+
+// Ensure this file is treated as a module
+export {};
