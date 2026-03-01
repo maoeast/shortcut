@@ -5,6 +5,18 @@ export interface IElectronAPI {
   checkPathExists: (path: string) => Promise<boolean>;
   getConfig: () => Promise<AppConfig>;
   saveConfig: (config: AppConfig) => Promise<void>;
+  verifyPassword: (password: string) => Promise<boolean>;
+  showPasswordDialog: () => Promise<string | null>;
+}
+
+// WindowElectronApi interface for type-safe IPC methods (used for contextBridge)
+export interface WindowElectronApi {
+  launchApp: (appPath: string) => Promise<void>;
+  openUrl: (url: string) => Promise<void>;
+  checkPathExists: (path: string) => Promise<boolean>;
+  getConfig: () => Promise<AppConfig>;
+  saveConfig: (config: AppConfig) => Promise<void>;
+  verifyPassword: (password: string) => Promise<boolean>;
 }
 
 // Application configuration structure
@@ -12,6 +24,7 @@ export interface AppConfig {
   apps: AppItem[];
   title: string;
   copyright: string;
+  passwordHash?: string;
 }
 
 // Individual app item in configuration
