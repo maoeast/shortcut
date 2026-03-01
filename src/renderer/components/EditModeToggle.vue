@@ -20,14 +20,14 @@
     <!-- Password Dialog Modal -->
     <div v-if="showPasswordModal" class="modal-overlay" @click="cancelPassword">
       <div class="modal-content" @click.stop>
-        <h3 class="modal-title">密码验证</h3>
-        <p class="modal-message">请输入密码以启用编辑模式</p>
+        <h3 class="modal-title">{{ isFirstTimeSetup ? '设置密码' : '密码验证' }}</h3>
+        <p class="modal-message">{{ isFirstTimeSetup ? '请设置初始密码以保护编辑模式' : '请输入密码以启用编辑模式' }}</p>
         <input
           ref="passwordInput"
           v-model="password"
           type="password"
           class="password-input"
-          placeholder="请输入密码"
+          :placeholder="isFirstTimeSetup ? '请设置密码' : '请输入密码'"
           @keyup.enter="submitPassword"
           autofocus
         />
@@ -42,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps, defineEmits, ref, nextTick } from 'vue';
+import { defineProps, defineEmits, ref, nextTick, onMounted } from 'vue';
 
 interface Props {
   editMode: boolean;
@@ -58,15 +58,33 @@ const showPasswordModal = ref(false);
 const password = ref('');
 const errorMessage = ref('');
 const passwordInput = ref<HTMLInputElement | null>(null);
+const hasPassword = ref(false);
+const isFirstTimeSetup = ref(false);
+
+// Load config on mount to check if password is set
+onMounted(async () => {
+  try {
+    if (window.electronAPI && window.electronAPI.getConfig) {
+      const config = await window.electronAPI.getConfig();
+      hasPassword.value = !!config.passwordHash;
+    }
+  } catch (error) {
+    console.error('Failed to check password status:', error);
+    hasPassword.value = false;
+  }
+});
 
 const enableEditMode = async (): Promise<void> => {
   showPasswordModal.value = true;
   errorMessage.value = '';
   password.value = '';
+  isFirstTimeSetup.value = !hasPassword.value;
   
   // Focus the input after modal shows
   await nextTick();
-  passwordInput.value?.focus();
+  if (passwordInput.value) {
+    passwordInput.value.focus();
+  }
 };
 
 const disableEditMode = (): void => {
@@ -81,24 +99,45 @@ const cancelPassword = (): void => {
 
 const submitPassword = async (): Promise<void> => {
   if (!password.value) {
-    errorMessage.value = '请输入密码';
+    errorMessage.value = isFirstTimeSetup ? '请设置密码' : '请输入密码';
     return;
   }
   
   try {
-    // Call IPC to verify password
-    const verified = window.electronAPI && await window.electronAPI.verifyPassword(password.value);
+    let success: boolean;
     
-    if (verified) {
-      showPasswordModal.value = false;
-      emit('update:edit-mode', true);
+    if (isFirstTimeSetup.value) {
+      // First-time: set the password
+      if (!window.electronAPI) {
+        throw new Error('electronAPI not available');
+      }
+      success = await window.electronAPI.setPassword(password.value);
+      
+      if (success) {
+        showPasswordModal.value = false;
+        emit('update:edit-mode', true);
+      } else {
+        errorMessage.value = '密码设置失败，请重试';
+        password.value = '';
+      }
     } else {
-      errorMessage.value = '密码错误，请重试';
-      password.value = '';
+      // Existing password: verify
+      if (!window.electronAPI) {
+        throw new Error('electronAPI not available');
+      }
+      const verified = await window.electronAPI.verifyPassword(password.value);
+      
+      if (verified) {
+        showPasswordModal.value = false;
+        emit('update:edit-mode', true);
+      } else {
+        errorMessage.value = '密码错误，请重试';
+        password.value = '';
+      }
     }
   } catch (error) {
-    console.error('Failed to verify password:', error);
-    errorMessage.value = '密码验证失败，请重试';
+    console.error('Password operation failed:', error);
+    errorMessage.value = isFirstTimeSetup ? '密码设置失败，请重试' : '密码验证失败，请重试';
   }
 };
 </script>
