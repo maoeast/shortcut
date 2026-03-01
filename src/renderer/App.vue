@@ -2,6 +2,7 @@
   <div class="app-container">
     <header class="app-header">
       <h1>{{ title }}</h1>
+      <EditModeToggle v-model:edit-mode="editMode" />
     </header>
     <main class="main-content">
       <IconGrid :apps="apps" />
@@ -15,6 +16,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import IconGrid from './components/IconGrid.vue';
+import EditModeToggle from './components/EditModeToggle.vue';
 
 interface AppItem {
   id: string;
@@ -27,6 +29,7 @@ interface AppItem {
 const title = ref<string>('企业应用启动器');
 const copyright = ref<string>('© 2026 ShineCanShortcut. All rights reserved.');
 const apps = ref<AppItem[]>([]);
+const editMode = ref<boolean>(false);
 
 const loadConfig = async (): Promise<void> => {
   try {
@@ -58,15 +61,17 @@ onMounted(() => {
 }
 
 .app-header {
-  padding: 24px;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
   border-bottom: 1px solid #e0e0e0;
   background-color: #ffffff;
 }
 
 .app-header h1 {
   margin: 0;
-  font-size: 28px;
+  font-size: 24px;
   color: #333333;
 }
 
