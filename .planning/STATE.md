@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-last_updated: "2026-03-02T02:43:53.000Z"
+last_updated: "2026-03-02T02:49:54.000Z"
 progress:
   total_phases: 3
   completed_phases: 3
   total_plans: 9
-  completed_plans: 10
+  completed_plans: 11
 ---
 
 # Project State: 企业应用启动器 (ShineCanShortcut)
@@ -36,11 +36,11 @@ progress:
 | Field | Value |
 |-------|-------|
 | **Phase** | 3 (Visual Editing) |
-| **Plan** | 04 (complete) |
-| **Status** | Phase 3 Plan 4 of 8 complete - continuing |
-| **Progress** | 61% (16/23 requirements) |
+| **Plan** | 05 (complete) |
+| **Status** | Phase 3 Plan 5 of 8 complete - continuing |
+| **Progress** | 65% (17/23 requirements) |
 
-**Progress Bar:** `[=======...]` 16/23 requirements
+**Progress Bar:** `[========..]` 17/23 requirements
 
 ---
 
@@ -58,6 +58,7 @@ progress:
 | Phase 02-configuration-persistence P04 | 24 min | 3 tasks | 5 files |
 | Phase 03-visual-editing P01 | 8 min | 2 tasks | 2 files |
 | Phase 03-visual-editing P04 | 7 min | 3 tasks | 1 files |
+| Phase 03-visual-editing P05 | 15 min | 4 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -101,26 +102,26 @@ None currently.
 ### Last Session
 
 - **Date:** 2026-03-02
-- **Action:** Phase 3 Plan 04 executed - Page Add/Delete Integration complete
-- **Outcome:** SUMMARY.md created documenting page navigation integration, add/delete operations with validation, active page persistence
+- **Action:** Phase 3 Plan 05 executed - Drag-Drop Icon Reordering complete
+- **Outcome:** SUMMARY.md created documenting HTML5 drag-drop implementation, grip indicator, visual feedback, edit mode gating
 
 ### Next Steps
 
-1. Plan 05: Drag-drop icon reordering in edit mode
-2. Plan 06: IconEditDialog component for add/edit operations
-3. Plan 07: Icon CRUD integration with page context
-4. Plan 08: Undo/redo system with toast notifications
+1. Plan 06: IconEditDialog component for add/edit/delete operations
+2. Plan 07: Icon CRUD integration with page context
+3. Plan 08: Undo/redo system with toast notifications
 
 ### Handoff Notes
 
-- Phase 3 Plan 04 complete: App.vue integrates PageNavigation, pages state, currentPageIndex
-- Page add generates unique IDs (timestamp_random pattern), default names (Home, Page 2, etc.)
-- Page delete validates: cannot delete last page, cannot delete page with apps
-- Active page ID persisted on every config save via setActivePage IPC
-- Legacy configs automatically migrated to pages structure on load
-- Build compiles successfully (npm run build passes)
-- Ready for Plan 05 drag-drop implementation
+- Phase 3 Plan 05 complete: Drag-drop icon reordering with HTML5 native API
+- AppIcon.vue: grip indicator (3-dot design), drag-over state, edit mode cursor
+- IconGrid.vue: drag-start/over/enter/leave/end/drop handlers with index tracking
+- App.vue: handleSwapApps function swaps array positions and persists config
+- Edit mode required for all drag operations (prevents accidental reordering)
+- Visual feedback: dragged icon opacity 0.5, drop target blue highlight (3px border)
+- TypeScript fixes: explicit DragEvent type annotations in template handlers
+- Ready for Plan 06 IconEditDialog component
 
 ---
 
-*Last updated: 2026-03-02 by gsd-execute-phase 03-visual-editing-04*
+*Last updated: 2026-03-02 by gsd-execute-phase 03-visual-editing-05*
