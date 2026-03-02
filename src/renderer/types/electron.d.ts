@@ -8,6 +8,9 @@ export interface IElectronAPI {
   verifyPassword: (password: string) => Promise<boolean>;
   setPassword: (password: string) => Promise<boolean>;
   showPasswordDialog: () => Promise<string | null>;
+  // Page navigation handlers
+  getActivePage: () => Promise<string | null>;
+  setActivePage: (pageId: string) => Promise<void>;
 }
 
 // WindowElectronApi interface for type-safe IPC methods (used for contextBridge)
@@ -18,11 +21,27 @@ export interface WindowElectronApi {
   getConfig: () => Promise<AppConfig>;
   saveConfig: (config: AppConfig) => Promise<void>;
   verifyPassword: (password: string) => Promise<boolean>;
+  // Page navigation handlers
+  getActivePage: () => Promise<string | null>;
+  setActivePage: (pageId: string) => Promise<void>;
+}
+
+// Page configuration for multi-page support
+export interface PageConfig {
+  id: string;
+  name: string;
+  apps: AppItem[];
 }
 
 // Application configuration structure
+// Supports both legacy (apps array) and new (pages array) formats
 export interface AppConfig {
-  apps: AppItem[];
+  // New multi-page structure (preferred)
+  pages?: PageConfig[];
+  
+  // Legacy single-page structure (deprecated, kept for backward compatibility)
+  apps?: AppItem[];
+  
   title: string;
   copyright: string;
   passwordHash?: string;
