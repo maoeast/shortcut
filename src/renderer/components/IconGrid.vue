@@ -1,5 +1,5 @@
 <template>
-  <div class="icon-grid">
+  <div class="icon-grid" @dblclick="handleGridDoubleClick">
     <AppIcon
       v-for="(app, index) in apps"
       :key="app.id"
@@ -7,12 +7,14 @@
       :edit-mode="editMode"
       :dragging="draggedIndex === index"
       :drag-over="dragOverIndex === index"
+      @dblclick.stop="handleIconDoubleClick(app)"
       @dragstart="onDragStart"
       @dragenter="onDragEnter"
       @dragleave="handleDragLeave"
       @dragend="handleDragEnd"
       @drop="onDrop"
       @launch="$emit('launch', app)"
+      @delete="$emit('delete', app.id)"
     />
   </div>
 </template>
@@ -40,6 +42,9 @@ const props = defineProps<Props>();
 const emit = defineEmits<{
   launch: [app: AppItem];
   swap: [fromIndex: number, toIndex: number];
+  delete: [appId: string];
+  'edit-icon': [app: AppItem];
+  'add-icon': [];
 }>();
 
 const draggedIndex = ref<number | null>(null);
@@ -97,6 +102,18 @@ const onDrop = (event: Event): void => {
   draggedIndex.value = null;
   dragOverIndex.value = null;
 };
+
+const handleIconDoubleClick = (app: AppItem): void => {
+  if (!props.editMode) return;
+  emit('edit-icon', app);
+};
+
+const handleGridDoubleClick = (event: MouseEvent): void => {
+  if (!props.editMode) return;
+  if (event.target === event.currentTarget) {
+    emit('add-icon');
+  }
+};
 </script>
 
 <style scoped>
@@ -115,7 +132,6 @@ const onDrop = (event: Event): void => {
   }
 }
 
-/* Drag-drop visual feedback */
 .icon-grid.edit-mode .app-icon {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
