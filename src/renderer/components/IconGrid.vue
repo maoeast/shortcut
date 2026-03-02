@@ -7,13 +7,11 @@
       :edit-mode="editMode"
       :dragging="draggedIndex === index"
       :drag-over="dragOverIndex === index"
-      draggable="false"
-      @dragstart="(e: DragEvent) => handleDragStart(index, e)"
-      @dragover.prevent="(e: DragEvent) => handleDragOver(index, e)"
-      @dragenter="() => handleDragEnter(index)"
+      @dragstart="onDragStart"
+      @dragenter="onDragEnter"
       @dragleave="handleDragLeave"
       @dragend="handleDragEnd"
-      @drop="(e: DragEvent) => handleDrop(index, e)"
+      @drop="onDrop"
       @launch="$emit('launch', app)"
     />
   </div>
@@ -47,26 +45,34 @@ const emit = defineEmits<{
 const draggedIndex = ref<number | null>(null);
 const dragOverIndex = ref<number | null>(null);
 
-const handleDragStart = (index: number, event: DragEvent): void => {
+const getIndexFromEvent = (event: Event): number | null => {
+  const target = event.target as HTMLElement;
+  const iconElement = target.closest('.app-icon');
+  if (iconElement && iconElement.parentElement) {
+    const children = Array.from(iconElement.parentElement.children);
+    return children.indexOf(iconElement);
+  }
+  return null;
+};
+
+const onDragStart = (event: Event): void => {
   if (!props.editMode) return;
-  draggedIndex.value = index;
-  if (event.dataTransfer) {
-    event.dataTransfer.effectAllowed = 'move';
+  const index = getIndexFromEvent(event);
+  if (index !== null) {
+    draggedIndex.value = index;
+  }
+  const dragEvent = event as DragEvent;
+  if (dragEvent.dataTransfer) {
+    dragEvent.dataTransfer.effectAllowed = 'move';
   }
 };
 
-const handleDragOver = (index: number, event: DragEvent): void => {
-  if (!props.editMode) return;
-  event.preventDefault();
-  if (event.dataTransfer) {
-    event.dataTransfer.dropEffect = 'move';
-  }
-  dragOverIndex.value = index;
-};
-
-const handleDragEnter = (index: number): void => {
+const onDragEnter = (event: Event): void => {
   if (!props.editMode || draggedIndex.value === null) return;
-  dragOverIndex.value = index;
+  const index = getIndexFromEvent(event);
+  if (index !== null) {
+    dragOverIndex.value = index;
+  }
 };
 
 const handleDragLeave = (): void => {
@@ -78,13 +84,14 @@ const handleDragEnd = (): void => {
   dragOverIndex.value = null;
 };
 
-const handleDrop = (index: number, event: DragEvent): void => {
+const onDrop = (event: Event): void => {
   if (!props.editMode || draggedIndex.value === null) return;
   event.preventDefault();
   event.stopPropagation();
   
-  if (draggedIndex.value !== index) {
-    emit('swap', draggedIndex.value, index);
+  const dropIndex = getIndexFromEvent(event);
+  if (dropIndex !== null && draggedIndex.value !== dropIndex) {
+    emit('swap', draggedIndex.value, dropIndex);
   }
   
   draggedIndex.value = null;

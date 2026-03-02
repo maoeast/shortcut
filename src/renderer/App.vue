@@ -17,6 +17,7 @@
         :edit-mode="editMode"
         @launch="handleLaunchApp"
         @swap="handleSwapApps"
+        @delete="handleDeleteIcon"
       />
     </main>
     <footer class="app-footer">
@@ -221,6 +222,29 @@ const handleSwapApps = async (fromIndex: number, toIndex: number): Promise<void>
   await saveConfigWrapper();
   
   console.log(`Swapped apps from ${fromIndex} to ${toIndex}`);
+};
+
+// Handle delete icon operation
+const handleDeleteIcon = async (appId: string): Promise<void> => {
+  if (!editMode.value || !passwordVerified.value) {
+    return;
+  }
+  
+  const currentPage = pages.value[currentPageIndex.value];
+  if (!currentPage || !currentPage.apps) {
+    return;
+  }
+  
+  // Find and remove the app
+  const index = currentPage.apps.findIndex(app => app.id === appId);
+  if (index >= 0) {
+    currentPage.apps.splice(index, 1);
+    
+    // Persist the change
+    await saveConfigWrapper();
+    
+    console.log(`Deleted app with id: ${appId}`);
+  }
 };
 
 // Handle launching an app
