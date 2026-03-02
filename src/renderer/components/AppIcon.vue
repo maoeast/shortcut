@@ -1,7 +1,7 @@
 <template>
   <div 
     class="app-icon" 
-    :class="{ 'edit-mode': editMode, 'dragging': dragging }"
+    :class="{ 'edit-mode': editMode, 'dragging': dragging, 'drag-over': dragOver }"
     @click="handleLaunch" 
     role="button" 
     tabindex="0" 
@@ -32,6 +32,7 @@ const props = defineProps<{
   app: AppItem;
   editMode?: boolean;
   dragging?: boolean;
+  dragOver?: boolean;
 }>();
 
 const exists = ref<boolean>(true);
@@ -95,6 +96,13 @@ const handleLaunch = async (): Promise<void> => {
 
 .app-icon.dragging {
   opacity: 0.5;
+}
+
+/* Drag-over highlight */
+.app-icon.drag-over {
+  box-shadow: 0 0 0 3px #409eff;
+  transform: scale(1.05);
+  background-color: rgba(64, 158, 255, 0.1);
 }
 
 /* Grip indicator */

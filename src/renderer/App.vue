@@ -12,7 +12,12 @@
         @add-page="handleAddPage"
         @delete-page="handleDeletePage"
       />
-      <IconGrid :apps="currentPageApps" />
+      <IconGrid 
+        :apps="currentPageApps" 
+        :edit-mode="editMode"
+        @launch="handleLaunchApp"
+        @swap="handleSwapApps"
+      />
     </main>
     <footer class="app-footer">
       {{ copyright }}
@@ -194,6 +199,33 @@ const handleDeletePage = async (): Promise<void> => {
   await saveConfigWrapper();
   
   console.log('Deleted page at index:', deletedIndex);
+};
+
+// Handle swap apps operation (drag-drop reordering)
+const handleSwapApps = async (fromIndex: number, toIndex: number): Promise<void> => {
+  if (!editMode.value || !passwordVerified.value) {
+    return;
+  }
+  
+  const currentPage = pages.value[currentPageIndex.value];
+  if (!currentPage || !currentPage.apps) {
+    return;
+  }
+  
+  // Swap the apps in the array
+  const temp = currentPage.apps[fromIndex];
+  currentPage.apps[fromIndex] = currentPage.apps[toIndex];
+  currentPage.apps[toIndex] = temp;
+  
+  // Persist the change
+  await saveConfigWrapper();
+  
+  console.log(`Swapped apps from ${fromIndex} to ${toIndex}`);
+};
+
+// Handle launching an app
+const handleLaunchApp = (app: AppItem): void => {
+  console.log('Launching app:', app.name);
 };
 
 onMounted(() => {
