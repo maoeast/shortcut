@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import path from 'path';
 import fs from 'fs/promises';
 import crypto from 'crypto';
+import { migrateConfig } from './config-migration';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -83,17 +84,21 @@ function setupIpcHandlers(): void {
     }
   });
 
-  // Get config handler
-  ipcMain.handle('get-config', async (): Promise<Record<string, unknown>> => {
+  // Get config handler with migration support
+  ipcMain.handle('get-config', async (): Promise<any> => {
     try {
       const userDataPath = app.getPath('userData');
       const configPath = path.join(userDataPath, 'config.json');
       const data = await fs.readFile(configPath, 'utf-8');
-      return JSON.parse(data);
+      const config = JSON.parse(data);
+      
+      // Migrate to multi-page structure if needed
+      const migrated = migrateConfig(config);
+      return migrated;
     } catch {
       // Return defaults if config doesn't exist
       return {
-        apps: [],
+        pages: [{ id: `page_${Date.now()}`, name: 'Home', apps: [] }],
         title: '企业应用启动器',
         copyright: '© 2026 ShineCan'
       };
@@ -109,10 +114,11 @@ function setupIpcHandlers(): void {
    * The file is stored in Electron's userData directory for cross-platform compatibility.
    * 
    * Atomic write pattern: config.json.tmp -> config.json (prevents corruption on crash)
+   * Accepts multi-page config structure with pages array
    */
 
   // Save config handler with atomic write pattern
-  ipcMain.handle('save-config', async (_event, config: Record<string, unknown>): Promise<void> => {
+  ipcMain.handle('save-config', async (_event, config: any): Promise<void> => {
     try {
       const userDataPath = app.getPath('userData');
       const configPath = path.join(userDataPath, 'config.json');
@@ -193,6 +199,62 @@ function setupIpcHandlers(): void {
     } catch (error) {
       console.error('Failed to set password:', error);
       return false;
+    }
+  });
+
+  /**
+   * Get active page ID handler
+   * Returns the currently active page ID from the config
+   * Note: Active page state is stored in renderer (volatile), this is for persistence
+   */
+  ipcMain.handle('get-active-page', async (): Promise<string | null> => {
+    try {
+      const userDataPath = app.getPath('userData');
+      const configPath = path.join(userDataPath, 'config.json');
+      const data = await fs.readFile(configPath, 'utf-8');
+      const config = JSON.parse(data);
+      
+      // Return activePageId if stored, null otherwise
+      return config.activePageId || null;
+    } catch {
+      // Return null if config doesn't exist
+      return null;
+    }
+  });
+
+  /**
+   * Set active page ID handler
+   * Stores the currently active page ID in the config
+   */
+  ipcMain.handle('set-active-page', async (_event, pageId: string): Promise<void> => {
+    try {
+      const userDataPath = app.getPath('userData');
+      const configPath = path.join(userDataPath, 'config.json');
+      const tmpPath = configPath + '.tmp';
+
+      // Read current config
+      let config: Record<string, unknown>;
+      try {
+        const data = await fs.readFile(configPath, 'utf-8');
+        config = JSON.parse(data);
+      } catch {
+        // Config doesn't exist, create with defaults
+        config = {
+          pages: [{ id: pageId, name: 'Home', apps: [] }],
+          title: '企业应用启动器',
+          copyright: '© 2026 ShineCan'
+        };
+      }
+
+      // Set active page ID
+      config.activePageId = pageId;
+
+      // Write to temporary file first
+      await fs.writeFile(tmpPath, JSON.stringify(config, null, 2), 'utf-8');
+      // Atomic rename
+      await fs.rename(tmpPath, configPath);
+    } catch (error) {
+      throw new Error(`Failed to set active page: ${(error as Error).message}`);
     }
   });
 }
