@@ -23,14 +23,21 @@
     <footer class="app-footer">
       {{ copyright }}
     </footer>
+    <Toast 
+      :message="toastMessage" 
+      :visible="showToast" 
+      @update:visible="showToast = $event"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import IconGrid from './components/IconGrid.vue';
 import EditModeToggle from './components/EditModeToggle.vue';
 import PageNavigation from './components/PageNavigation.vue';
+import Toast from './components/Toast.vue';
+import { useUndoRedo, type UndoOperation } from './composables/useUndoRedo';
 import type { AppConfig, PageConfig, AppItem } from './types/electron';
 
 const title = ref<string>('企业应用启动器');
@@ -40,6 +47,21 @@ const currentPageIndex = ref<number>(0);
 const editMode = ref<boolean>(false);
 const passwordVerified = ref<boolean>(false);
 const hasPassword = ref<boolean>(false);
+
+// Undo/Redo state management
+const undoRedo = useUndoRedo();
+const toastMessage = ref<string>('');
+const showToast = ref<boolean>(false);
+
+// Show toast notification
+const showNotification = (message: string): void => {
+  toastMessage.value = message;
+  showToast.value = true;
+  // Auto-dismiss after 2.5 seconds
+  setTimeout(() => {
+    showToast.value = false;
+  }, 2500);
+};
 
 // Computed property to get apps from current page
 const currentPageApps = computed<AppItem[]>(() => {
@@ -213,10 +235,23 @@ const handleSwapApps = async (fromIndex: number, toIndex: number): Promise<void>
     return;
   }
   
+  // Store operation data for undo
+  const operation: UndoOperation = {
+    type: 'move',
+    timestamp: Date.now(),
+    data: {
+      fromIndex,
+      toIndex
+    }
+  };
+  
   // Swap the apps in the array
   const temp = currentPage.apps[fromIndex];
   currentPage.apps[fromIndex] = currentPage.apps[toIndex];
   currentPage.apps[toIndex] = temp;
+  
+  // Push to undo stack
+  undoRedo.push(operation);
   
   // Persist the change
   await saveConfigWrapper();
@@ -235,16 +270,34 @@ const handleDeleteIcon = async (appId: string): Promise<void> => {
     return;
   }
   
-  // Find and remove the app
+  // Find and store the app for undo
   const index = currentPage.apps.findIndex(app => app.id === appId);
-  if (index >= 0) {
-    currentPage.apps.splice(index, 1);
-    
-    // Persist the change
-    await saveConfigWrapper();
-    
-    console.log(`Deleted app with id: ${appId}`);
+  if (index < 0) {
+    return;
   }
+  
+  const deletedApp = currentPage.apps[index];
+  
+  // Store operation data for undo
+  const operation: UndoOperation = {
+    type: 'delete',
+    timestamp: Date.now(),
+    data: {
+      deletedItem: { ...deletedApp },
+      deletedAtIndex: index
+    }
+  };
+  
+  // Remove the app
+  currentPage.apps.splice(index, 1);
+  
+  // Push to undo stack
+  undoRedo.push(operation);
+  
+  // Persist the change
+  await saveConfigWrapper();
+  
+  console.log(`Deleted app with id: ${appId}`);
 };
 
 // Handle launching an app
@@ -252,8 +305,122 @@ const handleLaunchApp = (app: AppItem): void => {
   console.log('Launching app:', app.name);
 };
 
+// Execute undo operation
+const executeUndo = async (): Promise<void> => {
+  if (!editMode.value || !passwordVerified.value) {
+    return;
+  }
+  
+  const operation = undoRedo.undo();
+  if (!operation) {
+    return;
+  }
+  
+  const currentPage = pages.value[currentPageIndex.value];
+  if (!currentPage || !currentPage.apps) {
+    return;
+  }
+  
+  if (operation.type === 'move') {
+    // Reverse the move
+    const { fromIndex, toIndex } = operation.data;
+    if (fromIndex !== undefined && toIndex !== undefined) {
+      const temp = currentPage.apps[fromIndex];
+      currentPage.apps[fromIndex] = currentPage.apps[toIndex];
+      currentPage.apps[toIndex] = temp;
+      showNotification('Undid move');
+    }
+  } else if (operation.type === 'delete') {
+    // Restore the deleted item
+    const { deletedItem, deletedAtIndex } = operation.data;
+    if (deletedItem && deletedAtIndex !== undefined) {
+      currentPage.apps.splice(deletedAtIndex, 0, deletedItem);
+      showNotification('Undid delete');
+    }
+  }
+  
+  // Persist the change
+  await saveConfigWrapper();
+};
+
+// Execute redo operation
+const executeRedo = async (): Promise<void> => {
+  if (!editMode.value || !passwordVerified.value) {
+    return;
+  }
+  
+  const operation = undoRedo.redo();
+  if (!operation) {
+    return;
+  }
+  
+  const currentPage = pages.value[currentPageIndex.value];
+  if (!currentPage || !currentPage.apps) {
+    return;
+  }
+  
+  if (operation.type === 'move') {
+    // Re-apply the move
+    const { fromIndex, toIndex } = operation.data;
+    if (fromIndex !== undefined && toIndex !== undefined) {
+      const temp = currentPage.apps[fromIndex];
+      currentPage.apps[fromIndex] = currentPage.apps[toIndex];
+      currentPage.apps[toIndex] = temp;
+      showNotification('Redid move');
+    }
+  } else if (operation.type === 'delete') {
+    // Re-delete the item
+    const { deletedItem, deletedAtIndex } = operation.data;
+    if (deletedItem && deletedAtIndex !== undefined) {
+      // Find the item and remove it
+      const index = currentPage.apps.findIndex(app => app.id === deletedItem.id);
+      if (index >= 0) {
+        currentPage.apps.splice(index, 1);
+        showNotification('Redid delete');
+      }
+    }
+  }
+  
+  // Persist the change
+  await saveConfigWrapper();
+};
+
+// Keyboard event handler for undo/redo shortcuts
+const handleKeyboardEvent = (event: KeyboardEvent): void => {
+  if (!editMode.value || !passwordVerified.value) {
+    return;
+  }
+  
+  // Check for Ctrl+Z (undo)
+  if (event.ctrlKey && event.key === 'z' && !event.shiftKey) {
+    event.preventDefault();
+    if (undoRedo.canUndo()) {
+      executeUndo();
+    }
+  }
+  
+  // Check for Ctrl+Y (redo)
+  if (event.ctrlKey && event.key === 'y') {
+    event.preventDefault();
+    if (undoRedo.canRedo()) {
+      executeRedo();
+    }
+  }
+};
+
 onMounted(() => {
   loadConfig();
+  
+  // Add keyboard listener for undo/redo shortcuts
+  window.addEventListener('keydown', handleKeyboardEvent);
+});
+
+// Clear undo stack when edit mode is exited
+watch(editMode, (newMode) => {
+  if (!newMode) {
+    undoRedo.clear();
+    console.log('Edit mode exited - undo stack cleared');
+  }
 });
 </script>
 
