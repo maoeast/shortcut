@@ -94,9 +94,9 @@ Plans:
 
 Plans:
 - [x] 03-visual-editing-01-PLAN.md — Type definitions and migration utility
-- [ ] 03-visual-editing-02-PLAN.md — IPC handlers for page operations
-- [ ] 03-visual-editing-03-PLAN.md — PageNavigation UI component
-- [ ] 03-visual-editing-04-PLAN.md — Page add/delete integration
+- [x] 03-visual-editing-02-PLAN.md — IPC handlers for page operations
+- [x] 03-visual-editing-03-PLAN.md — PageNavigation UI component
+- [x] 03-visual-editing-04-PLAN.md — Page add/delete integration
 - [ ] 03-visual-editing-05-PLAN.md — Drag-drop icon reordering
 - [ ] 03-visual-editing-06-PLAN.md — IconEditDialog component
 - [ ] 03-visual-editing-07-PLAN.md — Icon CRUD integration
@@ -133,7 +133,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Foundation & Core Launch | 4/4 | Complete | 2026-03-01 (All plans) |
 | 2. Configuration & Persistence | 4/4 | Complete | 2026-03-02 (All plans) |
-| 3. Visual Editing | 1/8 | In Progress | 2026-03-02 (Plan 01) |
+| 3. Visual Editing | 4/8 | In Progress | 2026-03-02 (Plans 01-04) |
 | 4. Multi-Page & Cross-Platform | 0/6 | Not started | - |
 
 ---
