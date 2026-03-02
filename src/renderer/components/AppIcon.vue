@@ -1,6 +1,22 @@
 <template>
-  <div class="app-icon" @click="handleLaunch" role="button" tabindex="0" @keyup.enter="handleLaunch" @keyup.space="handleLaunch">
-    <img :src="app.icon" :alt="app.name" class="icon-img" />
+  <div 
+    class="app-icon" 
+    :class="{ 'edit-mode': editMode, 'dragging': dragging }"
+    @click="handleLaunch" 
+    role="button" 
+    tabindex="0" 
+    @keyup.enter="handleLaunch" 
+    @keyup.space="handleLaunch"
+    draggable="false"
+  >
+    <!-- Grip indicator - visible only in edit mode -->
+    <div v-if="editMode" class="grip-indicator">
+      <span class="grip-dot"></span>
+      <span class="grip-dot"></span>
+      <span class="grip-dot"></span>
+    </div>
+    
+    <img :src="app.icon" :alt="app.name" class="icon-img" draggable="false" />
     <span class="app-name">{{ app.name }}</span>
     <span v-if="!exists" class="error-tooltip">
       应用不存在 / Application not found
@@ -9,16 +25,23 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import type { AppItem, IElectronAPI } from '../types/electron';
 
 const props = defineProps<{
   app: AppItem;
+  editMode?: boolean;
+  dragging?: boolean;
 }>();
 
 const exists = ref<boolean>(true);
 
 const handleLaunch = async (): Promise<void> => {
+  // Don't launch in edit mode
+  if (props.editMode) {
+    return;
+  }
+  
   const electronAPI = (window as Window & { electronAPI?: IElectronAPI }).electronAPI;
   
   if (!electronAPI) {
@@ -59,6 +82,46 @@ const handleLaunch = async (): Promise<void> => {
 
 .app-icon:hover {
   background-color: #f5f5f5;
+}
+
+/* Edit mode styles */
+.app-icon.edit-mode {
+  cursor: grab;
+}
+
+.app-icon.edit-mode:active {
+  cursor: grabbing;
+}
+
+.app-icon.dragging {
+  opacity: 0.5;
+}
+
+/* Grip indicator */
+.grip-indicator {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 3px;
+  padding: 4px 8px;
+  background-color: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.app-icon.edit-mode:hover .grip-indicator {
+  opacity: 1;
+}
+
+.grip-dot {
+  width: 4px;
+  height: 4px;
+  background-color: #ffffff;
+  border-radius: 50%;
 }
 
 .icon-img {
