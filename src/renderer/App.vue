@@ -5,7 +5,14 @@
       <EditModeToggle v-model:edit-mode="editMode" />
     </header>
     <main class="main-content">
-      <IconGrid :apps="apps" />
+      <PageNavigation
+        :pages="pages"
+        :current-page-index="currentPageIndex"
+        :edit-mode="editMode"
+        @add-page="handleAddPage"
+        @delete-page="handleDeletePage"
+      />
+      <IconGrid :apps="currentPageApps" />
     </main>
     <footer class="app-footer">
       {{ copyright }}
@@ -14,17 +21,39 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import IconGrid from './components/IconGrid.vue';
 import EditModeToggle from './components/EditModeToggle.vue';
-import type { AppConfig, AppItem } from './types/electron';
+import PageNavigation from './components/PageNavigation.vue';
+import type { AppConfig, PageConfig, AppItem } from './types/electron';
 
 const title = ref<string>('企业应用启动器');
 const copyright = ref<string>('© 2026 ShineCanShortcut. All rights reserved.');
-const apps = ref<AppItem[]>([]);
+const pages = ref<PageConfig[]>([]);
+const currentPageIndex = ref<number>(0);
 const editMode = ref<boolean>(false);
 const passwordVerified = ref<boolean>(false);
 const hasPassword = ref<boolean>(false);
+
+// Computed property to get apps from current page
+const currentPageApps = computed<AppItem[]>(() => {
+  const currentPage = pages.value[currentPageIndex.value];
+  return currentPage ? currentPage.apps || [] : [];
+});
+
+// Generate unique page ID using timestamp + random string
+const generatePageId = (): string => {
+  return `page_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+};
+
+// Generate default page name based on existing pages
+const generateDefaultPageName = (): string => {
+  const existingPages = pages.value.length;
+  if (existingPages === 0) {
+    return 'Home';
+  }
+  return `Page ${existingPages + 1}`;
+};
 
 const loadConfig = async (): Promise<void> => {
   try {
@@ -33,7 +62,35 @@ const loadConfig = async (): Promise<void> => {
       if (config) {
         title.value = config.title || title.value;
         copyright.value = config.copyright || copyright.value;
-        apps.value = (config.apps || []) as AppItem[];
+        
+        // Handle both legacy (apps) and new (pages) structures
+        if (config.pages && config.pages.length > 0) {
+          pages.value = config.pages as PageConfig[];
+        } else if (config.apps && Array.isArray(config.apps)) {
+          // Migrate legacy config to pages structure
+          pages.value = [{
+            id: generatePageId(),
+            name: 'Home',
+            apps: config.apps as AppItem[]
+          }];
+        } else {
+          // Create default empty structure
+          pages.value = [{
+            id: generatePageId(),
+            name: 'Home',
+            apps: []
+          }];
+        }
+        
+        // Load active page index if stored
+        const activePageId = await window.electronAPI.getActivePage();
+        if (activePageId) {
+          const index = pages.value.findIndex(p => p.id === activePageId);
+          if (index >= 0) {
+            currentPageIndex.value = index;
+          }
+        }
+        
         // Check if password is set
         hasPassword.value = !!config.passwordHash;
       }
@@ -41,13 +98,16 @@ const loadConfig = async (): Promise<void> => {
   } catch (error) {
     console.error('Failed to load config:', error);
     // Use default values on error
+    pages.value = [{
+      id: generatePageId(),
+      name: 'Home',
+      apps: []
+    }];
   }
 };
 
 // Config save wrapper for Phase 3 edit operations
-// Each edit operation (drag-drop, add, delete, modify) will modify config.apps
-// then call this function to persist changes
-const saveConfigWrapper = async (newConfig?: AppConfig): Promise<void> => {
+const saveConfigWrapper = async (): Promise<void> => {
   try {
     if (!editMode.value || !passwordVerified.value) {
       throw new Error('Must be in edit mode with verified password');
@@ -57,19 +117,83 @@ const saveConfigWrapper = async (newConfig?: AppConfig): Promise<void> => {
       throw new Error('electronAPI not available');
     }
     
-    const configToSave: AppConfig = newConfig || {
-      apps: apps.value,
+    const configToSave: AppConfig = {
+      pages: pages.value,
       title: title.value,
       copyright: copyright.value
     };
     
     await window.electronAPI.saveConfig(configToSave);
+    
+    // Persist active page ID
+    const currentPage = pages.value[currentPageIndex.value];
+    if (currentPage) {
+      await window.electronAPI.setActivePage(currentPage.id);
+    }
+    
     console.log('Config saved successfully');
   } catch (error) {
     console.error('Failed to save config:', error);
-    // Show error notification - Phase 3 will implement proper toast
     alert('保存失败：' + (error as Error).message);
   }
+};
+
+// Handle add page operation
+const handleAddPage = async (): Promise<void> => {
+  if (!editMode.value || !passwordVerified.value) {
+    return;
+  }
+  
+  const newPage: PageConfig = {
+    id: generatePageId(),
+    name: generateDefaultPageName(),
+    apps: []
+  };
+  
+  pages.value.push(newPage);
+  currentPageIndex.value = pages.value.length - 1;
+  
+  // Persist the change
+  await saveConfigWrapper();
+  
+  console.log('Added new page:', newPage.name);
+};
+
+// Handle delete page operation
+const handleDeletePage = async (): Promise<void> => {
+  if (!editMode.value || !passwordVerified.value) {
+    return;
+  }
+  
+  // Prevent deleting the last page
+  if (pages.value.length <= 1) {
+    alert('Cannot delete the last page');
+    return;
+  }
+  
+  const currentPage = pages.value[currentPageIndex.value];
+  
+  // Prevent deleting a page with apps
+  if (currentPage && currentPage.apps && currentPage.apps.length > 0) {
+    alert('Cannot delete a page with apps. Please move or delete all apps first.');
+    return;
+  }
+  
+  // Store the index before deletion
+  const deletedIndex = currentPageIndex.value;
+  
+  // Remove the page
+  pages.value.splice(currentPageIndex.value, 1);
+  
+  // Adjust current page index
+  if (currentPageIndex.value >= pages.value.length) {
+    currentPageIndex.value = pages.value.length - 1;
+  }
+  
+  // Persist the change
+  await saveConfigWrapper();
+  
+  console.log('Deleted page at index:', deletedIndex);
 };
 
 onMounted(() => {
