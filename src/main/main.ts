@@ -22,6 +22,11 @@ function createWindow(): void {
   });
 
   mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
+  
+  // Open DevTools in development
+  if (!app.isPackaged) {
+    mainWindow.webContents.openDevTools();
+  }
 }
 
 // Validate path to prevent directory traversal attacks
@@ -89,16 +94,40 @@ function setupIpcHandlers(): void {
     try {
       const userDataPath = app.getPath('userData');
       const configPath = path.join(userDataPath, 'config.json');
+      
+      // Check if config exists, if not copy default
+      try {
+        await fs.access(configPath);
+      } catch {
+        // Config doesn't exist, copy default
+        const defaultConfigPath = path.join(__dirname, '../../src/config/config.json');
+        try {
+          const defaultConfig = await fs.readFile(defaultConfigPath, 'utf-8');
+          await fs.mkdir(userDataPath, { recursive: true });
+          await fs.writeFile(configPath, defaultConfig, 'utf-8');
+        } catch (copyError) {
+          // Ignore copy errors, will use fallback
+        }
+      }
+      
       const data = await fs.readFile(configPath, 'utf-8');
       const config = JSON.parse(data);
       
       // Migrate to multi-page structure if needed
       const migrated = migrateConfig(config);
       return migrated;
-    } catch {
-      // Return defaults if config doesn't exist
+    } catch (error) {
+      // Return defaults with test apps if config doesn't exist
       return {
-        pages: [{ id: `page_${Date.now()}`, name: 'Home', apps: [] }],
+        pages: [{
+          id: `page_${Date.now()}`,
+          name: '首页',
+          apps: [
+            { id: 'app_1', name: 'Chrome', path: 'https://www.google.com', type: 'url', description: 'Google 浏览器' },
+            { id: 'app_2', name: 'GitHub', path: 'https://github.com', type: 'url', description: '代码托管' },
+            { id: 'app_3', name: 'Stack Overflow', path: 'https://stackoverflow.com', type: 'url', description: '开发者社区' }
+          ]
+        }],
         title: '企业应用启动器',
         copyright: '© 2026 ShineCan'
       };

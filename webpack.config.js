@@ -1,6 +1,7 @@
 const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const { VueLoaderPlugin } = require('vue-loader');
+const webpack = require('webpack');
 
 module.exports = (env, argv) => {
   const isProd = argv.mode === 'production';
@@ -12,7 +13,12 @@ module.exports = (env, argv) => {
       rules: [
         {
           test: /\.ts$/,
-          use: 'ts-loader',
+          use: {
+            loader: 'ts-loader',
+            options: {
+              transpileOnly: true
+            }
+          },
           exclude: /node_modules/
         }
       ]
@@ -30,6 +36,32 @@ module.exports = (env, argv) => {
     }
   };
 
+  const preloadConfig = {
+    entry: './src/main/preload.ts',
+    target: 'electron-preload',
+    module: {
+      rules: [
+        {
+          test: /\.ts$/,
+          use: {
+            loader: 'ts-loader',
+            options: {
+              transpileOnly: true
+            }
+          },
+          exclude: /node_modules/
+        }
+      ]
+    },
+    output: {
+      filename: 'preload.js',
+      path: path.resolve(__dirname, 'dist/main')
+    },
+    resolve: {
+      extensions: ['.ts', '.js']
+    }
+  };
+
   const rendererConfig = {
     entry: './src/renderer/main.ts',
     target: 'electron-renderer',
@@ -44,7 +76,8 @@ module.exports = (env, argv) => {
           use: {
             loader: 'ts-loader',
             options: {
-              appendTsSuffixTo: [/\.vue$/]
+              appendTsSuffixTo: [/\.vue$/],
+              transpileOnly: true
             }
           },
           exclude: /node_modules/
@@ -70,5 +103,5 @@ module.exports = (env, argv) => {
     ]
   };
 
-  return [mainConfig, rendererConfig];
+  return [mainConfig, preloadConfig, rendererConfig];
 };

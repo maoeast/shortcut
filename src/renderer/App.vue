@@ -11,6 +11,7 @@
         :edit-mode="editMode"
         @add-page="handleAddPage"
         @delete-page="handleDeletePage"
+        @go-to-page="handleGoToPage"
       />
       <IconGrid 
         :apps="currentPageApps" 
@@ -18,6 +19,8 @@
         @launch="handleLaunchApp"
         @swap="handleSwapApps"
         @delete="handleDeleteIcon"
+        @add-icon="handleAddIcon"
+        @edit-icon="handleEditIcon"
       />
     </main>
     <footer class="app-footer">
@@ -28,6 +31,12 @@
       :visible="showToast" 
       @update:visible="showToast = $event"
     />
+    <IconEditDialog
+      :visible="showIconDialog"
+      :edit-data="editingApp"
+      @update:visible="showIconDialog = $event"
+      @save="handleSaveIcon"
+    />
   </div>
 </template>
 
@@ -37,6 +46,7 @@ import IconGrid from './components/IconGrid.vue';
 import EditModeToggle from './components/EditModeToggle.vue';
 import PageNavigation from './components/PageNavigation.vue';
 import Toast from './components/Toast.vue';
+import IconEditDialog from './components/IconEditDialog.vue';
 import { useUndoRedo, type UndoOperation } from './composables/useUndoRedo';
 import type { AppConfig, PageConfig, AppItem } from './types/electron';
 
@@ -45,13 +55,15 @@ const copyright = ref<string>('© 2026 ShineCanShortcut. All rights reserved.');
 const pages = ref<PageConfig[]>([]);
 const currentPageIndex = ref<number>(0);
 const editMode = ref<boolean>(false);
-const passwordVerified = ref<boolean>(false);
-const hasPassword = ref<boolean>(false);
 
 // Undo/Redo state management
 const undoRedo = useUndoRedo();
 const toastMessage = ref<string>('');
 const showToast = ref<boolean>(false);
+
+// Icon dialog state
+const showIconDialog = ref<boolean>(false);
+const editingApp = ref<AppItem | null>(null);
 
 // Show toast notification
 const showNotification = (message: string): void => {
@@ -118,9 +130,6 @@ const loadConfig = async (): Promise<void> => {
             currentPageIndex.value = index;
           }
         }
-        
-        // Check if password is set
-        hasPassword.value = !!config.passwordHash;
       }
     }
   } catch (error) {
@@ -137,7 +146,7 @@ const loadConfig = async (): Promise<void> => {
 // Config save wrapper for Phase 3 edit operations
 const saveConfigWrapper = async (): Promise<void> => {
   try {
-    if (!editMode.value || !passwordVerified.value) {
+    if (!editMode.value) {
       throw new Error('Must be in edit mode with verified password');
     }
     
@@ -168,7 +177,7 @@ const saveConfigWrapper = async (): Promise<void> => {
 
 // Handle add page operation
 const handleAddPage = async (): Promise<void> => {
-  if (!editMode.value || !passwordVerified.value) {
+  if (!editMode.value) {
     return;
   }
   
@@ -189,7 +198,7 @@ const handleAddPage = async (): Promise<void> => {
 
 // Handle delete page operation
 const handleDeletePage = async (): Promise<void> => {
-  if (!editMode.value || !passwordVerified.value) {
+  if (!editMode.value) {
     return;
   }
   
@@ -224,9 +233,23 @@ const handleDeletePage = async (): Promise<void> => {
   console.log('Deleted page at index:', deletedIndex);
 };
 
+// Handle go to page navigation
+const handleGoToPage = async (pageIndex: number): Promise<void> => {
+  if (pageIndex >= 0 && pageIndex < pages.value.length) {
+    currentPageIndex.value = pageIndex;
+    // Persist the active page
+    if (window.electronAPI) {
+      const currentPage = pages.value[pageIndex];
+      if (currentPage) {
+        await window.electronAPI.setActivePage(currentPage.id);
+      }
+    }
+  }
+};
+
 // Handle swap apps operation (drag-drop reordering)
 const handleSwapApps = async (fromIndex: number, toIndex: number): Promise<void> => {
-  if (!editMode.value || !passwordVerified.value) {
+  if (!editMode.value) {
     return;
   }
   
@@ -261,7 +284,7 @@ const handleSwapApps = async (fromIndex: number, toIndex: number): Promise<void>
 
 // Handle delete icon operation
 const handleDeleteIcon = async (appId: string): Promise<void> => {
-  if (!editMode.value || !passwordVerified.value) {
+  if (!editMode.value) {
     return;
   }
   
@@ -300,14 +323,92 @@ const handleDeleteIcon = async (appId: string): Promise<void> => {
   console.log(`Deleted app with id: ${appId}`);
 };
 
+// Handle add icon - show dialog to add new icon
+const handleAddIcon = (): void => {
+  console.log('handleAddIcon called, editMode:', editMode.value);
+  
+  if (!editMode.value) {
+    console.warn('Not in edit mode');
+    alert('请先点击"编辑模式"按钮进入编辑模式');
+    return;
+  }
+  
+  // Check max 8 icons per page
+  const currentPage = pages.value[currentPageIndex.value];
+  if (currentPage && currentPage.apps && currentPage.apps.length >= 8) {
+    alert('每页最多 8 个应用。请创建新页面或删除现有应用。');
+    return;
+  }
+  
+  editingApp.value = null;
+  showIconDialog.value = true;
+  console.log('Showing icon dialog');
+};
+
+// Handle edit icon - show dialog with existing icon data
+const handleEditIcon = (app: AppItem): void => {
+  if (!editMode.value) {
+    return;
+  }
+  editingApp.value = app;
+  showIconDialog.value = true;
+};
+
+// Handle save icon - add or update icon
+const handleSaveIcon = async (app: AppItem): Promise<void> => {
+  if (!editMode.value) {
+    return;
+  }
+  
+  const currentPage = pages.value[currentPageIndex.value];
+  if (!currentPage || !currentPage.apps) {
+    return;
+  }
+  
+  if (editingApp.value && editingApp.value.id) {
+    // Update existing icon
+    const index = currentPage.apps.findIndex(a => a.id === app.id);
+    if (index >= 0) {
+      currentPage.apps[index] = app;
+      showNotification('应用已更新');
+    }
+  } else {
+    // Add new icon
+    currentPage.apps.push(app);
+    showNotification('应用已添加');
+  }
+  
+  // Persist the change
+  await saveConfigWrapper();
+};
+
 // Handle launching an app
-const handleLaunchApp = (app: AppItem): void => {
-  console.log('Launching app:', app.name);
+const handleLaunchApp = async (app: AppItem): Promise<void> => {
+  try {
+    if (!window.electronAPI) {
+      console.error('electronAPI not available');
+      return;
+    }
+    
+    if (app.type === 'url' || app.path.startsWith('http://') || app.path.startsWith('https://')) {
+      // Open URL in default browser
+      const url = app.type === 'url' ? app.path : app.path;
+      await window.electronAPI.openUrl(url);
+      console.log('Opened URL:', url);
+    } else {
+      // Launch executable
+      await window.electronAPI.launchApp(app.path);
+      console.log('Launched app:', app.name);
+    }
+  } catch (error) {
+    console.error('Failed to launch app:', error);
+    alert('启动失败：' + (error as Error).message);
+  }
 };
 
 // Execute undo operation
 const executeUndo = async (): Promise<void> => {
-  if (!editMode.value || !passwordVerified.value) {
+  if (!editMode.value) {
     return;
   }
   
@@ -345,7 +446,7 @@ const executeUndo = async (): Promise<void> => {
 
 // Execute redo operation
 const executeRedo = async (): Promise<void> => {
-  if (!editMode.value || !passwordVerified.value) {
+  if (!editMode.value) {
     return;
   }
   
@@ -387,7 +488,7 @@ const executeRedo = async (): Promise<void> => {
 
 // Keyboard event handler for undo/redo shortcuts
 const handleKeyboardEvent = (event: KeyboardEvent): void => {
-  if (!editMode.value || !passwordVerified.value) {
+  if (!editMode.value) {
     return;
   }
   

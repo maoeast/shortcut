@@ -1,25 +1,52 @@
 {
-  "apps": [
+  "pages": [
     {
-      "id": "1",
-      "name": "记事本",
-      "path": "C:\\Windows\\System32\\notepad.exe",
-      "icon": "/icons/notepad.png",
-      "type": "exe"
-    },
-    {
-      "id": "2",
-      "name": "计算器",
-      "path": "C:\\Windows\\System32\\calc.exe",
-      "icon": "/icons/calc.png",
-      "type": "exe"
-    },
-    {
-      "id": "3",
-      "name": "百度",
-      "path": "https://www.baidu.com",
-      "icon": "/icons/baidu.png",
-      "type": "url"
+      "id": "page_home",
+      "name": "首页",
+      "apps": [
+        {
+          "id": "app_1",
+          "name": "Chrome",
+          "path": "https://www.google.com",
+          "type": "url",
+          "description": "Google Chrome 浏览器"
+        },
+        {
+          "id": "app_2",
+          "name": "Visual Studio Code",
+          "path": "/usr/bin/code",
+          "type": "exe",
+          "description": "代码编辑器"
+        },
+        {
+          "id": "app_3",
+          "name": "终端",
+          "path": "/usr/bin/gnome-terminal",
+          "type": "exe",
+          "description": "系统终端"
+        },
+        {
+          "id": "app_4",
+          "name": "文件管理器",
+          "path": "/usr/bin/nautilus",
+          "type": "exe",
+          "description": "文件浏览器"
+        },
+        {
+          "id": "app_5",
+          "name": "GitHub",
+          "path": "https://github.com",
+          "type": "url",
+          "description": "代码托管平台"
+        },
+        {
+          "id": "app_6",
+          "name": "Stack Overflow",
+          "path": "https://stackoverflow.com",
+          "type": "url",
+          "description": "开发者问答社区"
+        }
+      ]
     }
   ],
   "title": "企业应用启动器",

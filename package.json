@@ -4,8 +4,8 @@
   "description": "企业应用启动器",
   "main": "dist/main/main.js",
   "scripts": {
-    "dev": "concurrently \"npm run dev:renderer\" \"wait-on dist/index.html && electron .\"",
-    "dev:renderer": "webpack --mode development --watch",
+    "dev": "concurrently \"npm run dev:renderer\" \"wait-on http://localhost:8080 && electron .\"",
+    "dev:renderer": "webpack serve --mode development --port 8080",
     "build": "webpack --mode production",
     "electron:build": "npm run build && electron-builder",
     "type-check": "vue-tsc --noEmit"
@@ -27,6 +27,7 @@
     "vue-tsc": "^2.0.0",
     "wait-on": "^7.0.0",
     "webpack": "^5.0.0",
-    "webpack-cli": "^5.0.0"
+    "webpack-cli": "^5.0.0",
+    "webpack-dev-server": "^5.2.3"
   }
 }

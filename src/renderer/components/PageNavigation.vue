@@ -1,7 +1,27 @@
 <template>
   <div class="page-navigation">
-    <div class="page-indicator">
-      <span class="page-text">Page {{ currentPageIndex + 1 }} of {{ totalPages }}</span>
+    <div class="page-nav-controls">
+      <button
+        class="nav-btn"
+        @click="goToPreviousPage"
+        :disabled="currentPageIndex <= 0"
+        title="Previous page"
+      >
+        ‹
+      </button>
+      
+      <div class="page-indicator">
+        <span class="page-text">Page {{ currentPageIndex + 1 }} of {{ totalPages }}</span>
+      </div>
+      
+      <button
+        class="nav-btn"
+        @click="goToNextPage"
+        :disabled="currentPageIndex >= totalPages - 1"
+        title="Next page"
+      >
+        ›
+      </button>
     </div>
     
     <div class="page-actions">
@@ -42,8 +62,9 @@ interface Props {
 }
 
 interface Emits {
-  (e: 'add-page'): void;
-  (e: 'delete-page'): void;
+  'add-page': [];
+  'delete-page': [];
+  'go-to-page': [pageIndex: number];
 }
 
 const props = defineProps<Props>();
@@ -66,13 +87,25 @@ const deleteButtonTitle = computed(() => {
   return 'Delete this page';
 });
 
-const handleAddPage = () => {
+const goToPreviousPage = (): void => {
+  if (props.currentPageIndex > 0) {
+    emit('go-to-page', props.currentPageIndex - 1);
+  }
+};
+
+const goToNextPage = (): void => {
+  if (props.currentPageIndex < props.totalPages - 1) {
+    emit('go-to-page', props.currentPageIndex + 1);
+  }
+};
+
+const handleAddPage = (): void => {
   if (props.editMode) {
     emit('add-page');
   }
 };
 
-const handleDeletePage = () => {
+const handleDeletePage = (): void => {
   if (props.editMode && !currentPageHasApps.value && props.totalPages > 1) {
     emit('delete-page');
   }
@@ -88,6 +121,38 @@ const handleDeletePage = () => {
   background-color: #f8f9fa;
   border-bottom: 1px solid #e0e0e0;
   border-top: 1px solid #e0e0e0;
+}
+
+.page-nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-btn {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #d0d0d0;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #333333;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-btn:hover:not(:disabled) {
+  background-color: #409eff;
+  border-color: #409eff;
+  color: #ffffff;
+}
+
+.nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .page-indicator {

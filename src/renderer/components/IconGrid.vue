@@ -110,7 +110,8 @@ const handleIconDoubleClick = (app: AppItem): void => {
 
 const handleGridDoubleClick = (event: MouseEvent): void => {
   if (!props.editMode) return;
-  if (event.target === event.currentTarget) {
+  const target = event.target as HTMLElement;
+  if (target === event.currentTarget) {
     emit('add-icon');
   }
 };
